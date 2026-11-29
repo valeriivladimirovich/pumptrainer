@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PumpTrainer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f1923;
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-top: 16px;
+  }
+  .header .logo { font-size: 44px; margin-bottom: 6px; }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 12px; color: #8899aa; margin-top: 4px; }
+  .card {
+    background: #1a2635;
+    border-radius: 16px;
+    padding: 20px;
+    width: 100%;
+    max-width: 480px;
+    border: 1px solid #243040;
+  }
+  .progress-bar {
+    background: #243040;
+    border-radius: 8px;
+    height: 6px;
+    margin-bottom: 18px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #2196F3, #00BCD4);
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.4s ease;
+  }
+  .question-num { font-size: 11px; color: #5577aa; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+  .question-text { font-size: 16px; line-height: 1.6; color: #e0eeff; margin-bottom: 20px; }
+  .topic-badge {
+    display: inline-block;
+    background: #1e3a5f;
+    color: #64b5f6;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+  textarea {
+    width: 100%;
+    background: #0f1923;
+    border: 2px solid #243040;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    padding: 12px;
+    resize: none;
+    min-height: 90px;
+    font-family: inherit;
+    line-height: 1.5;
+  }
+  textarea:focus { outline: none; border-color: #2196F3; }
+  textarea::placeholder { color: #445566; }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #2196F3, #0d47a1); color: #fff; }
+  .btn-next { background: linear-gradient(135deg, #00897b, #00695c); color: #fff; }
+  .btn-start { background: linear-gradient(135deg, #2196F3, #0d47a1); color: #fff; padding: 16px; font-size: 17px; }
+  .result-box { border-radius: 12px; padding: 14px; margin-top: 14px; display: none; }
+  .result-box.wrong { background: #2d1515; border: 1px solid #c62828; }
+  .result-box.correct { background: #0d2d1a; border: 1px solid #2e7d32; }
+  .result-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .result-box.wrong .result-label { color: #ef5350; }
+  .result-box.correct .result-label { color: #66bb6a; }
+  .result-answer { font-size: 13px; line-height: 1.6; }
+  .result-box.wrong .result-answer { color: #ffcdd2; }
+  .result-box.correct .result-answer { color: #cce0cc; }
+  .score-circle {
+    width: 110px; height: 110px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; font-size: 34px; font-weight: 900;
+  }
+  .score-great { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #a5d6a7; }
+  .score-good { background: linear-gradient(135deg, #f57c00, #e65100); color: #ffe0b2; }
+  .score-low { background: linear-gradient(135deg, #c62828, #b71c1c); color: #ffcdd2; }
+  .score-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; text-align: center; }
+  .score-sub { font-size: 13px; color: #8899aa; margin-bottom: 20px; text-align: center; }
+  .mistake-item { background: #0f1923; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; border-left: 3px solid #ef5350; }
+  .mistake-q { font-size: 12px; color: #aabbcc; margin-bottom: 6px; }
+  .mistake-a { font-size: 12px; color: #81c784; }
+  .start-desc { color: #8899aa; font-size: 13px; line-height: 1.6; margin-bottom: 20px; text-align: center; }
+  .topic-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #1e2d3d; font-size: 13px; color: #cdd5e0; }
+  .topic-item:last-child { border-bottom: none; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">⚙️</div>
+  <h1>PumpTrainer</h1>
+  <p>Подготовка к экзамену · 5 разряд · АГПЗ</p>
+</div>
+
+<div class="card" id="startScreen">
+  <div class="topic-item"><span>🔵</span> Потоки и схемы установки 60/70</div>
+  <div class="topic-item"><span>⚡</span> Пуск и остановка насоса</div>
+  <div class="topic-item"><span>🔥</span> Кавитация и аварии</div>
+  <div class="topic-item"><span>🛡️</span> Торцевые уплотнения / Plan 11+52</div>
+  <div class="topic-item"><span>📳</span> Вибрация насосов — пороги и блокировки</div>
+  <div class="topic-item"><span>🌬️</span> Вибрация АВО — вентиляторы</div>
+  <div class="topic-item"><span>🔒</span> Защита насосов — фильтры, сухой ход</div>
+  <div class="topic-item"><span>💥</span> Взрывозащита Exde</div>
+  <div class="topic-item"><span>🏭</span> Колонны — ректификация</div>
+  <p class="start-desc" style="margin-top:16px">7 вопросов от начальника производства.<br>Каждый раз — новый случайный набор тем.<br>Пиши своими словами — главное суть.</p>
+  <button class="btn btn-start" onclick="startQuiz()">Начать экзамен →</button>
+</div>
+
+<div class="card hidden" id="questionScreen">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="question-num" id="questionNum">Вопрос 1 из 7</div>
+  <div class="topic-badge" id="topicBadge"></div>
+  <div class="question-text" id="questionText"></div>
+  <textarea id="answerInput" placeholder="Пиши своими словами..."></textarea>
+  <button class="btn btn-primary" id="checkBtn" onclick="checkAnswer()">Проверить ответ</button>
+  <div class="result-box" id="resultBox">
+    <div class="result-label" id="resultLabel"></div>
+    <div class="result-answer" id="resultAnswer"></div>
+  </div>
+  <button class="btn btn-next hidden" id="nextBtn" onclick="nextQuestion()">Следующий вопрос →</button>
+</div>
+
+<div class="card hidden" id="scoreScreen">
+  <div class="score-circle" id="scoreCircle"></div>
+  <div class="score-title" id="scoreTitle"></div>
+  <div class="score-sub" id="scoreSub"></div>
+  <div id="mistakesList"></div>
+  <button class="btn btn-start" onclick="startQuiz()">🔄 Новый раунд</button>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  { topic:"Потоки", q:"Начальник: «PA-001A работает. Откуда берёт жидкость и куда подаёт?»", keywords:["70","сырьё","шфлу","депропанизатор","питание","установк"], answer:"PA-001A — сырьевой насос. Берёт ШФЛУ с установки 70 (после осушки) и подаёт на вход депропанизатора как питание колонны. Не орошение — орошение качают PA-002." },
+  { topic:"Потоки", q:"«Два потока с нагнетания PA-002A. Куда идёт жидкость?»", keywords:["орошение","флегма","вывод","пропан","рефлюкс"], answer:"С нагнетания поток делится: часть — обратно на верх депропанизатора (орошение/флегма), часть — вывод товарного пропана. Берёт из рефлюксной ёмкости депропанизатора." },
+  { topic:"Потоки", q:"«Чем бутановые 62-PA-001 отличаются от пропановых PA-002 по конструкции?»", keywords:["два","2","колес","ступен","160","мощн"], answer:"Бутановые — 2 рабочих колеса (2 ступени), пропановые — 1 ступень. Мощность: 160 кВт против 132 кВт. Бутан тяжелее — нужен больший напор." },
+  { topic:"Пуск насоса", q:"«Команда запустить PA-001B после суточного простоя. Порядок проверок.»", keywords:["масло","теплоноситель","бачок","датчик","заполн","всас","нагнетан"], answer:"1) Масло в картере и маслёнке. 2) Теплоноситель в бачке. 3) Оборотная вода. 4) Датчики на месте. 5) Насос заполнен, стравить воздух. 6) Всас открыт, нагнетание закрыто. 7) Доклад → пуск → следить за давлением → открыть нагнетание." },
+  { topic:"Кавитация", q:"«Запустил насос — давление не растёт, гудит, ток скачет. Что происходит и что делаешь?»", keywords:["кавитац","пузырьк","пар","всас","старш","останов"], answer:"Кавитация — паровые пузырьки на всасе (не воздух!). Доложить старшему, по команде закрыть нагнетание и остановить насос, проверить уровень в ёмкости на всасе." },
+  { topic:"Торцевое уплотнение", q:"«Уровень в бачке торцевого уплотнения упал. Что делаешь и чем опасно?»", keywords:["старш","долив","теплоноситель","загазован","разрушит","пожар"], answer:"Доложить старшему. По команде долить теплоноситель. Опасность: торцы перегреются и разрушатся — пропан/бутан выйдет наружу — загазованность, пожар, взрыв." },
+  { topic:"Plan 11+52", q:"«Что такое Plan 11? Зачем нужен?»", keywords:["нагнетани","камер","охлажд","промывк","уплотнен"], answer:"Plan 11 — промывка: поток с нагнетания подаётся в камеру торцевого уплотнения — охлаждает и промывает торцы. Насос сам себя промывает. Plan 52 — бачок с теплоносителем. Вместе = два барьера защиты." },
+  { topic:"Взрывозащита", q:"«На двигателе маркировка Exde. Что означает?»", keywords:["взрыв","оболочк","искр","загазован","не выйд","надёжн"], answer:"Ex d — взрывонепроницаемая оболочка (если взрыв внутри — не выйдет наружу). Ex e — повышенная надёжность (нет искр в нормальном режиме). Применяется в загазованных зонах." },
+  { topic:"Колонны", q:"«Что происходит в депропанизаторе? Простыми словами.»", keywords:["ректификац","пропан","верх","куб","разделени","орошени"], answer:"Ректификация — разделение ШФЛУ. Пропан (лёгкий) уходит с верха колонны. Бутан+ШФЛУ (тяжёлые) стекают в куб. Орошение возвращается наверх для чистоты разделения." },
+  { topic:"Колонны", q:"«Что входит в дебутанизатор и что выходит сверху и снизу?»", keywords:["бутан","шфлу","куб","верх","депропанизатор"], answer:"Входит остаток из куба депропанизатора — бутан+ШФЛУ (пропана уже нет). Верх: бутан → качают 62-PA-001 на орошение и вывод. Куб: очищенное ШФЛУ → товарный продукт, качает PA-001C." },
+  { topic:"Обход", q:"«Что проверяешь на обходе у каждого насоса?»", keywords:["масло","маслёнк","бачок","давлени","шум","вибрац","уровень"], answer:"Масло в картере и маслёнке, теплоноситель в бачке, давление на манометрах (всас/нагнетание), посторонние шумы и вибрацию. Всё нештатное — доклад старшему." },
+  { topic:"Аварии", q:"«Установка 70 встала на 2 часа. Твои действия по насосам PA-001 A/B?»", keywords:["старш","останов","нагнетани","сырьё","команд"], answer:"Докладываю старшему. По команде останавливаю PA-001 A/B, закрываю нагнетание. PA-002 и 62-PA-001 пока не трогаю — колонны работают на остатке. Жду команды старшего." },
+
+  { topic:"Вибрация насосов", q:"«На насосе PA-001A сработала сигнализация по вибрации. Какой предел по регламенту и что происходит дальше?»", keywords:["5,6","мм","блокировк","останов","сигнализац","предавари"], answer:"Предаварийная сигнализация по вибрации: не более 5,6 мм/с (дискретный сигнал). При срабатывании активируется блокировка Y-0031/Y-0032/Y-0033 на автоматический останов сырьевых насосов PA-001A/B/C. Докладываю старшему." },
+  { topic:"Вибрация насосов", q:"«В чём разница между предупредительной и предаварийной сигнализацией вибрации насоса?»", keywords:["предупредит","предавари","блокировк","останов","сигнал","автомат"], answer:"Предупредительная — сигнал оператору, насос продолжает работать. Предаварийная (аварийно-высокое значение) — срабатывает блокировка: насос останавливается автоматически. По вибрации насосов на установке 2-60 — сразу предаварийная с остановом." },
+  { topic:"Вибрация насосов", q:"«На насосе PA-002A по вибрации сработала блокировка, насос встал. Что делаешь?»", keywords:["старш","доклад","резерв","запуст","причин","вибрац"], answer:"1) Докладываю старшему. 2) Активируется блокировка Y-0034/Y-0035 на останов PA-002A/B. 3) Старший даёт команду — ввожу резерв. 4) Выясняем причину вибрации. Самостоятельно не запускаю, пока причина не устранена." },
+  { topic:"Вибрация насосов", q:"«Перечисли основные причины повышенной вибрации насоса на установке.»", keywords:["дисбаланс","кавитац","подшипник","засор","фундамент","расцентровк","износ"], answer:"Дисбаланс или износ рабочего колеса. Кавитация (пузырьки на всасе). Износ или повреждение подшипников. Расцентровка насоса и двигателя. Засор фильтра на всасе. Ослабление крепления к фундаменту." },
+  { topic:"Вибрация насосов", q:"«Что контролируем по температуре подшипников у сырьевых насосов PA-001? Пороги.»", keywords:["90","93","подшипник","блокировк","сигнализац","температур"], answer:"Контроль по датчикам ТZIRA. 90 °С — предупредительная сигнализация. 93 °С — блокировка: автоматический останов насоса. Слежу за температурой подшипников на обходе и по АСУ ТП." },
+
+  { topic:"Вибрация АВО", q:"«На АВО EA-001 депропанизатора сработала блокировка по вибрации. Что произошло автоматически?»", keywords:["0,15","мм","вентилятор","останов","блокировк","avo","авo","конденсатор"], answer:"При вибрации 0,15 мм (амплитуда) на АВО EA-001 срабатывает блокировка Y-0001/.../Y-0019 — останавливается вентилятор А или В. Доложить старшему. АВО — аппарат воздушного охлаждения конденсатора паров депропанизатора." },
+  { topic:"Вибрация АВО", q:"«Чем опасна вибрация вентилятора АВО? Почему порог по вибрации АВО 0,15 мм, а у насоса — 5,6 мм/с?»", keywords:["разруш","лопаст","скорост","оборот","единиц","разн","привод"], answer:"АВО работает на высокой скорости вращения лопастей — малый дисбаланс даёт большую разрушающую силу. Единицы измерения разные: у АВО — мм (амплитуда), у насоса — мм/с (виброскорость). Разрушение лопасти АВО может привести к аварии." },
+  { topic:"Вибрация АВО", q:"«Вентилятор АВО EA-001 дебутанизатора остановился по вибрации. Как это влияет на колонну?»", keywords:["охлажд","конденсат","давлени","верх","темпер","флегм","рефлюкс"], answer:"Нарушается охлаждение паров верха колонны — растёт давление в дебутанизаторе. Уменьшается конденсация, флегмы меньше — качество разделения ухудшается. Доложить старшему, контролировать давление вверху и уровень в рефлюксной ёмкости." },
+  { topic:"Вибрация АВО", q:"«Что делает машинист при обходе у АВО? Что проверяем по вибрации?»", keywords:["датчик","вибрац","подшипник","лопаст","гул","шум","уровень","смазк"], answer:"Осматриваю электродвигатели вентиляторов. Слушаю посторонние шумы и удары. Датчики вибрации — на электродвигателях (VA-...). Проверяю смазку подшипников. Нештатные звуки или шум — доклад старшему немедленно." },
+
+  { topic:"Защита насосов", q:"«Что такое «защита от сухого хода» у насоса и как она работает?»", keywords:["уровень","жидкост","дискретн","запрет","блокировк","всас","загазован"], answer:"Датчики LZA на приёме насоса контролируют наличие жидкости. Если уровень исчезает (сухой ход) — срабатывает блокировка, запрет на пуск или останов насоса. Работа без жидкости разрушает торцевые уплотнения и рабочее колесо." },
+  { topic:"Защита насосов", q:"«Давление в бачке торцевого уплотнения выросло до 0,05 МПа. Что это значит?»", keywords:["утечк","проточн","уплотнен","камер","сигнализац","предупредит","старш"], answer:"Предупредительная сигнализация по датчику PIRA. Значит: теплоноситель перетекает через уплотнение или нарушена целостность торца. Доложить старшему. Признак начала разрушения уплотнения — необходима остановка на ревизию." },
+  { topic:"Защита насосов", q:"«На нагнетании PA-001A давление упало до 1,91 МПа. Что происходит по автоматике?»", keywords:["сигнализац","предупредит","минимальн","нагнетани","давлени","1,91"], answer:"1,91 МПа — минимальный рабочий порог. Срабатывает предупредительная сигнализация по прибору PIRA-0905. Блокировка насоса не срабатывает. Доложить старшему — возможны проблемы с нагрузкой или подачей. Контролировать давление и расход." },
+  { topic:"Защита насосов", q:"«Фильтр на всасе сырьевого насоса PA-001B засорился. Признаки и действия?»", keywords:["перепад","давлени","PDG","засор","снижен","всас","расход","старш"], answer:"Признаки: снижение давления на всасе, падение расхода, рост перепада давления на фильтре (PDG-0087/0100/0091). Доложить старшему. По команде: переключаем на резервный фильтр или останавливаем насос для чистки фильтра." },
+  { topic:"Пуск насоса", q:"«Что проверяем перед пуском насоса: уровень в рефлюксной ёмкости?»", keywords:["уровень","ёмкост","минимальн","всас","наполнен","жидкост","давлени"], answer:"Обязательно: уровень в рефлюксной ёмкости не ниже минимума (для PA-002 — мин. уровень в VZ-002, для 62-PA-001 — в VZ-001 дебутанизатора). Нет жидкости = сухой ход = разрушение уплотнений. Проверяем по датчикам и местным уровнемерам." }
+];
+
+let questions=[], current=0, score=0, mistakes=[];
+
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+function startQuiz(){
+  questions=shuffle(ALL_QUESTIONS).slice(0,7);
+  current=0; score=0; mistakes=[];
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('scoreScreen').classList.add('hidden');
+  document.getElementById('questionScreen').classList.remove('hidden');
+  showQuestion();
+}
+
+function showQuestion(){
+  const q=questions[current], total=questions.length;
+  document.getElementById('progressFill').style.width=((current/total)*100)+'%';
+  document.getElementById('questionNum').textContent=`Вопрос ${current+1} из ${total}`;
+  document.getElementById('topicBadge').textContent=q.topic;
+  document.getElementById('questionText').textContent=q.q;
+  document.getElementById('answerInput').value='';
+  document.getElementById('answerInput').disabled=false;
+  document.getElementById('checkBtn').disabled=false;
+  document.getElementById('resultBox').style.display='none';
+  document.getElementById('nextBtn').classList.add('hidden');
+  document.getElementById('answerInput').focus();
+}
+
+function checkAnswer(){
+  const input=document.getElementById('answerInput').value.trim().toLowerCase();
+  if(!input||input.length<5) return;
+  const q=questions[current];
+  const matched=q.keywords.filter(k=>input.includes(k)).length;
+  const isCorrect=matched>=Math.ceil(q.keywords.length*0.4);
+  const box=document.getElementById('resultBox');
+  box.style.display='block';
+  if(isCorrect){
+    box.className='result-box correct';
+    document.getElementById('resultLabel').textContent='✅ Правильно!';
+    score++;
+  } else {
+    box.className='result-box wrong';
+    document.getElementById('resultLabel').textContent='❌ Не совсем. Правильный ответ:';
+    mistakes.push({q:q.q, a:q.answer});
+  }
+  document.getElementById('resultAnswer').textContent=q.answer;
+  document.getElementById('nextBtn').classList.remove('hidden');
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('answerInput').disabled=true;
+}
+
+function nextQuestion(){
+  current++;
+  if(current>=questions.length) showScore();
+  else showQuestion();
+}
+
+function showScore(){
+  document.getElementById('questionScreen').classList.add('hidden');
+  document.getElementById('scoreScreen').classList.remove('hidden');
+  const total=questions.length;
+  const circle=document.getElementById('scoreCircle');
+  circle.textContent=`${score}/${total}`;
+  if(score>=6){ circle.className='score-circle score-great'; document.getElementById('scoreTitle').textContent='Отлично! Готов к экзамену 💪'; document.getElementById('scoreSub').textContent='Начальник доволен. Так держать!'; }
+  else if(score>=5){ circle.className='score-circle score-good'; document.getElementById('scoreTitle').textContent='Хорошо, но есть пробелы'; document.getElementById('scoreSub').textContent='Повтори ошибки и пройди ещё раз.'; }
+  else { circle.className='score-circle score-low'; document.getElementById('scoreTitle').textContent='Нужно повторить материал'; document.getElementById('scoreSub').textContent='Разбери ошибки и попробуй снова!'; }
+  const ml=document.getElementById('mistakesList');
+  if(mistakes.length===0){ ml.innerHTML='<p style="color:#66bb6a;text-align:center;padding:10px">Ошибок нет! Идеально 🎉</p>'; }
+  else { ml.innerHTML='<p style="color:#8899aa;font-size:12px;margin-bottom:12px">Разбери ошибки:</p>'+mistakes.map(m=>`<div class="mistake-item"><div class="mistake-q">${m.q}</div><div class="mistake-a">✔ ${m.a}</div></div>`).join(''); }
+  document.getElementById('progressFill').style.width='100%';
+}
+</script>
+</body>
+</html>
